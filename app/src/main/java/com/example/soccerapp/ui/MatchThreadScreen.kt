@@ -33,7 +33,11 @@ import coil3.compose.AsyncImage
 import com.example.soccerapp.data.model.Match
 import com.example.soccerapp.ui.route.MatchThreadRoute
 import com.example.soccerapp.ui.state.MatchThreadUiState
-
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 @Composable
 fun MatchThreadScreen(
     match: Match,
@@ -41,11 +45,52 @@ fun MatchThreadScreen(
     refreshError: String?,
     onRefresh: () -> Unit
 ) {
+
+    var isPipMode by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF0D1020))
     ) {
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(
+                onClick = {
+                    isPipMode = !isPipMode
+                }
+            ) {
+                Text(
+                    if (isPipMode) "観戦モード（PiPモード）"
+                    else "通常モード"
+                )
+            }
+
+
+
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            if (isPipMode) {
+                Spacer(
+                    modifier = Modifier.size(
+                        width = 160.dp,
+                        height = 90.dp
+                    )
+                )
+            }
+        }
+
+        if (!isPipMode) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -55,81 +100,80 @@ fun MatchThreadScreen(
         ) {
 
 
+                Column(
+                    modifier = Modifier.weight(1f),//weightは親（Row)に従う。
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    AsyncImage(
+                        model = match.homeTeamCrest,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Text(
+                        text = match.homeTeam,
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
-            Column(
-                modifier = Modifier.weight(1f),//weightは親（Row)に従う。
-                horizontalAlignment = Alignment.CenterHorizontally
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "${match.homeScore ?: "-"} - ${match.awayScore ?: "-"}",
+                        color = Color.White,
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(text = match.status, color = Color(0xFFBCB5CF), fontSize = 11.sp)
+                }
+
+
+
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    AsyncImage(
+                        model = match.awayTeamCrest,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Text(
+                        text = match.awayTeam,
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Button(//スコア更新ボタン
+
+                onClick = onRefresh,
+                enabled = !isRefreshing,
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7550B8))
             ) {
-                AsyncImage(
-                    model = match.homeTeamCrest,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp)
-                )
+                Text(if (isRefreshing) "更新中..." else "スコアを更新")
+            }
+
+            if (refreshError != null) {
                 Text(
-                    text = match.homeTeam,
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    text = refreshError,
+                    color = Color(0xFFFFA8B8),
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
 
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "${match.homeScore ?: "-"} - ${match.awayScore ?: "-"}",
-                    color = Color.White,
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(text = match.status, color = Color(0xFFBCB5CF), fontSize = 11.sp)
-            }
+            HorizontalDivider(color = Color(0xFF38364D))
 
-
-
-
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                AsyncImage(
-                    model = match.awayTeamCrest,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp)
-                )
-                Text(
-                    text = match.awayTeam,
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
-
-        Button(//スコア更新ボタン
-
-            onClick = onRefresh,
-            enabled = !isRefreshing,
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7550B8))
-        ) {
-            Text(if (isRefreshing) "更新中..." else "スコアを更新")
-        }
-
-        if (refreshError != null) {
-            Text(
-                text = refreshError,
-                color = Color(0xFFFFA8B8),
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-        }
-
-        HorizontalDivider(color = Color(0xFF38364D))
-
-
 
 
         MatchThreadRoute()//ここでコメント取得が始まる。試合詳細のあと！
